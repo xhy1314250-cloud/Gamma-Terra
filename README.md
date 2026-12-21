@@ -1,30 +1,30 @@
-# GammaTerra · EGEX 期权地形研究台
+# GammaTerra · EGEX Options Studio
 
-**同样是大量持仓，为什么一档价格反复回归，另一档却快速穿越？** GammaTerra 将自研 EGEX、合约定价与成交证据放在同一条时间线上，帮助研究者追踪潜在的对冲反馈。
+**[Open the interactive dashboard →](https://xhy1314250-cloud.github.io/Gamma-Terra/)** &nbsp; · &nbsp; [Method guide](docs/METHOD.md) &nbsp; · &nbsp; [Snapshot format](docs/DATA.md) &nbsp; · &nbsp; [Offline copy](https://github.com/xhy1314250-cloud/Gamma-Terra/raw/refs/heads/main/index.html)
 
-**[下载单文件仪表盘](https://github.com/xhy1314250-cloud/Gamma-Terra/raw/refs/heads/main/index.html)**　·　[方法与案例](docs/METHOD.md)　·　[数据接口](docs/DATA.md)
+GammaTerra maps where options hedging may dampen or amplify price moves. Its proprietary **EGEX** measure brings together volatility pricing, inferred positioning and evidence of buying or selling pressure at individual strikes.
 
-![GammaTerra 的合成 SPX 行权价热力图、现价轨迹和 EGEX 剖面](docs/preview.svg)
+[![Synthetic SPX session showing EGEX by strike, spot history and the current exposure profile](docs/preview.svg)](https://xhy1314250-cloud.github.io/Gamma-Terra/)
 
-下载后用浏览器打开 `index.html`。如果浏览器显示源代码，请将文件保存为 HTML。无需安装、登录或联网。内置 SPX 与 SPY 两组合成演示，每组 32 帧，间隔五分钟。所有演示点位和模型读数均为虚构。
+## Explore a session
 
-## 第一次使用
+The browser demo opens without a download or account. Choose SPX or SPY. Each synthetic session contains 32 snapshots at five-minute intervals. All prices, positions and measurements in the demo are illustrative.
 
-1. 在热力图点选一个行权价和时刻。白线标记现价，金线标记上下墙。时间轴可以前后逐帧回放。
-2. 在「合约证据」切换 Call 和 Put。对比观测 IV 与 SVI 微笑，检查中间价、IV 和主动成交是否同向。下拉框可锁定同档，也可跟随现价。
-3. 切到「钟摆与资金」，比较位置、速度、拥挤度与多尺度能量。在「波动率溢价」独立核对同期限预期和历史参照。
-4. 在「决策审计」记录当时判断、失效条件与放弃理由。稍后回到同一帧登记结果，导出含修订记录的 JSON。关闭标签页前请保存。
+1. **Pick a moment.** Select a cell on the heatmap to lock its strike and time. Step forward to see whether spot returns to the strike or moves through it.
+2. **Inspect the contract.** Switch between calls and puts. Compare observed IV with the SVI smile, then check whether quotes and aggressive trades moved together.
+3. **Check the context.** Review pendulum phase, flow, price response and wavelet energy. The volatility panel separates forecasts from trailing observations.
+4. **Record a decision.** Save your evidence and what would invalidate it. Revisit the frame to add an outcome. Export your journal before closing the tab.
 
-## 三种读数如何分工
+## Compare exposures
 
-| 读数 | 用途 |
+| Measure | Research question |
 | --- | --- |
-| **EGEX · 自研核心** | 结合波动率微笑、方向推断、成交与 IV 变化，观察当前附近可能更活跃的对冲敞口 |
-| SGEX · 结构对照 | 从持仓规模和推断的 Gamma 方向观察结构分布，帮助解释 EGEX 与静态持仓的分歧 |
-| EHG · 外部参照 | 可选的同刻外部估计，单独标识来源。历史 EHG 可独立回放 |
+| **EGEX** | Which strikes could have the strongest hedging feedback under current conditions? |
+| SGEX | Where does signed exposure concentrate across open positions? |
+| External EHG | Does an independently supplied estimate tell a similar story? |
 
-## 发布范围
+## Privacy and scope
 
-本仓库提供离线可视化、合成场景、快照导入与审计工具。私有计算引擎负责报价反解、曲面拟合、方向推断和加权。公开页面只读取已计算结果，原始期权链需要先经私有引擎处理。页面不请求行情、不上传导入文件、不连接券商。
+The public site includes the viewer, synthetic observations and documentation. The private engine handles smile fitting, position inference and contract weighting separately. The browser reads precomputed results. Imported files and journal entries stay in the tab unless you export them.
 
-模型输出为研究假设。颜色与相位不表示涨跌建议，强度不代表胜率。本项目不提供实盘信号或收益承诺。
+This is a research and replay tool. It has no live feed or broker connection. Exposure estimates cannot establish actual dealer trades, predict returns or guarantee a price boundary.

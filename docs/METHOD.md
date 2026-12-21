@@ -1,55 +1,69 @@
-# EGEX 如何解读一张期权地形图
+# Reading EGEX
 
-[回到研究台](../README.md) · [快照字段](DATA.md)
+[Open the dashboard](https://xhy1314250-cloud.github.io/Gamma-Terra/) · [Snapshot format](DATA.md)
 
-## 从一笔成交读到一个行权价
+A strike with large open interest can coincide with repeated reversals in one session and rapid acceleration in another. GammaTerra separates the size of the position, the evidence for its direction and the price response that follows.
 
-假设某档 Call 持仓很大。第一件事是确认它有没有发生新的重新定价。若整条同期限微笑都抬高，单档 IV 上升可能只反映共同的风险变化。若只有该档明显偏离邻档，且买方连续在卖价附近成交，就有理由进一步检查该档的供需。
+## From a quote to an exposure estimate
 
-**第一层，定价基准。** 配对同期 Call 与 Put 估计远期参考，按可用报价反解 IV，计算 Delta、Gamma 和 Vega。SVI 在同一到期日内描述跨行权价的平滑微笑。金点代表观察值，绿线表示微笑基准。价差突然变宽、两腿不同步或拟合受限都会降低解释力度。单期限拟合无法保证整张跨期限曲面无套利。
+### 1. Establish the volatility baseline
 
-**第二层，推断持仓方向。** OI 描述未平仓规模，无法单独识别客户和做市方各持哪一边。模型结合微笑偏离和可识别的成交压力，更新对做市侧偏长或偏短 Gamma 的判断。同步外部 EHG 可作辅助参照。两者可能共享行情输入，不能当作两次独立验证。界面保留推断性质，未得到实际仓位或开平仓证明。
+Matched calls and puts provide a forward reference for the expiry. The private engine estimates implied volatility and contract sensitivities from usable quotes. An SVI smile gives a smooth reference across strikes for that expiry.
 
-**第三层，观察主动成交是否改变报价。** 对齐同一合约的前后盘口与区间成交，在参与方向、期权中间价和 IV 的变化一致时提高该合约影响力。两种方向都可能被增强。
+On the chart, gold dots are observations and the green line is the fitted reference. A move across the entire smile may reflect a broad repricing of risk. A single outlying strike calls for closer inspection of its spread, trade history and quote timing. Thin markets and poor fits can create misleading deviations.
 
-| 观察 | 解读 | 需要排除的解释 |
+### 2. Infer positioning
+
+Open interest counts outstanding contracts. It cannot identify the dealer side of a trade. GammaTerra uses relative pricing and identifiable trade pressure to update a working assessment of long or short dealer gamma. A synchronized external EHG observation can provide additional context. Overlapping inputs may make those estimates dependent.
+
+The displayed position describes one contract. Exposure at a strike combines the available legs, so a large call and put can partially offset each other.
+
+### 3. Look for evidence of repricing
+
+The engine compares matched observations of the same contract with trades between them. When the direction of aggressive trading agrees with changes in both the option midpoint and IV, that contract can carry greater weight.
+
+| Observation | Interpretation | Alternative explanation to check |
 | --- | --- | --- |
-| 主动买入占优，价格与 IV 同升 | 买方愿意支付更高波动率价格 | 整体波动重估、报价延迟、组合拆腿 |
-| 主动卖出占优，价格与 IV 同降 | 卖方主动压低波动率价格 | 事件结束、盘口变薄、时间损耗 |
-| 价格和 IV 不一致 | 保留分歧，不做同向增权 | 标的移动、偏斜迁移、对冲成交 |
-| 首帧或缺少时间对齐 | 暂无变化证据 | 缺测不能解释为成交平衡 |
+| Buyers lift offers as midpoint and IV rise | Buyers appear willing to pay more for volatility | A broad volatility shock or delayed quotes |
+| Sellers hit bids as midpoint and IV fall | Selling pressure may be lowering the price of volatility | Event risk has passed or liquidity has shifted |
+| Quotes, IV and trades disagree | Directional evidence is mixed | Underlying movement, time decay or spread trades |
+| First frame or unmatched observations | The change cannot be assessed | Missing information leaves the direction unresolved |
 
-买入 Put 和买入 Call 均可能提高波动率价格，二者的标的方向含义不同。单笔方向分类也无法证明实际做市商随后进行了对冲。
+Buyers can lift volatility in either calls or puts. The two trades have different directional implications for the underlying. Trade classification alone does not establish the identity or subsequent hedge of a counterparty.
 
-**第四层，分开阅读结构与有效敞口。** SGEX 以推断的持仓符号、Gamma 敏感度和 OI 描述结构。EGEX 进一步考虑活跃程度、距现价的位置和重新定价证据。单腿方向显示在证据面板，逐档敞口合并该档各腿。相反的两腿可以彼此抵消。比较不同时间时优先检查符号、峰值位置与覆盖情况，合约集合改变会影响横截面读数。
+### 4. Compare structure with current conditions
 
-## 井、雷、墙、门和 EM
+SGEX describes the distribution of signed gamma exposure across open positions. EGEX considers how active each strike may be given current pricing, spot proximity and evidence of repricing. Compare signs, locations and data coverage first. Changes in the set of contracts can shift cross-sectional readings.
 
-| 地形 | 值得观察的反应 | 何时需要改判 |
+## Reading the terrain
+
+| Feature | What to watch | Reason to reassess |
 | --- | --- | --- |
-| 钉扎井 | 偏离后波幅收缩，价格反复靠近同区 | 连续偏离，回测不能收复 |
-| 加速雷 | 穿越后价格沿原运动方向延伸 | 回到原区，速度下降 |
-| Call / Put 墙 | 首次靠近时出现拒绝、吸收或穿越 | 墙移动或反复穿越，原墙假设失效 |
-| 门 / Flip | 情景敞口改变符号的候选区域 | 缺少有效交叉、报价过期或曲面不稳定 |
-| 预期波动带 EM | 同期限定价提供的波动尺度 | 风险事件或新报价改变了剩余波动 |
+| Pinning well | Excursions shrink as spot returns to the same area | Persistent drift and failed reclaims |
+| Acceleration zone | A move continues after crossing the strike | A quick return with fading momentum |
+| Call or put wall | Rejection, absorption or passage on the first approach | Repeated crossings or a shift in the wall |
+| Flip | A possible change in the sign of hedging feedback | Unstable pricing or no reliable crossing |
+| Expected move (EM) | A volatility scale for a specified horizon | A new event or a material repricing |
 
-正敞口对应潜在缓冲，负敞口对应潜在放大。两种效应都可能发生在上涨或下跌途中。放大区的墙可能成为加速位置。局部地形与总敞口也可能异号。切换外部 EHG 时，墙与零点沿用该来源定义。
+Positive exposure suggests potential damping. Negative exposure suggests potential amplification in either direction. A local reading can have the opposite sign from the aggregate. External EHG snapshots retain the source definitions of walls and crossings.
 
-## 钟摆与购买力
+## Pendulum and flow
 
-钟摆用位置表示相对参考中心的偏离，用速度与加速度描述市场如何接近边界。偏离增大时，先检查价格有没有减速。若持续突破且回测失败，原有回归假设需要重审。稳定、过渡与失衡是上游状态标签。钟摆和非线性相变属于研究类比，无法从一张图证明市场遵循物理运动方程。
+The pendulum describes displacement relative to a reference center. Velocity and acceleration describe how price approaches an edge. A slowdown may warrant checking for absorption. Continued movement and a failed retest weaken a reversion hypothesis. The pendulum is a visual analogy, and a phase reading alone cannot establish a transition.
 
-- **钱龄和拥挤度**关注持仓累积的早、中、晚阶段。解释时结合多期 OI、成交和价格响应。单日 OI 无法识别持有者的实际建仓时间。
-- **购买力与吸收**将主动净流和价格响应并排。持续买入却推不动价格，可能存在吸收，也可能是组合成交、流动性补充或数据误差。期权流与标的盘口订单流应分开记录。
-- **信息声学与小波**在多个时间尺度上比较局部活动强度，检查短期冲击是否伴随更长周期变化。能量没有方向。缺少连续样本时不做多尺度解读。
-- **受迫流假设**要求说明谁可能受约束、什么条件会触发调整、何种证据会推翻判断。仅看到价格和隐含分布无法证明存在可交易优势。
+- **Position age and crowding** summarize evidence about accumulation over time. A single open-interest observation cannot reveal how long individual investors have held a position.
+- **Buying power and price response** put aggressive flow alongside the observed move. Strong buying with little upward movement may reflect absorption, replenished liquidity or complex trades. Options flow and underlying order-book imbalance measure different activity.
+- **Wavelet energy** compares recent activity across time scales. Energy has no directional sign. Interpretation requires a sufficiently continuous history.
+- **Constrained flows** are a hypothesis to investigate. Record which participant may be constrained, what could trigger an adjustment and what observation would contradict it.
 
-## 独立的 VRP 研究
+## Volatility premium
 
-30 日 IV 与同期限未来实现波动率预测的差，提供前瞻代理。与过去实现波动率的差只提供历史参照。前瞻预测应在观察时点冻结。严格的方差溢价分析需要区分方差和波动率，还要评估尾部覆盖、离散复制、跳跃与成本。高 IV 单独不能推出卖方有正期望。
+The forward spread compares 30-day implied volatility with a forecast of realized volatility for the same future window. The trailing spread is a historical reference. Both are volatility proxies. A variance risk premium analysis also requires matched variance measures, tail coverage and allowances for jumps, discrete replication and costs.
 
-## 如何做一次可复核的模拟决策
+Keep forecasts frozen at the observation time. A 30-day observation should be evaluated separately from a same-day expected move.
 
-先冻结墙位、剩余期限、反证条件与退出规则，再逐帧前进。分别记录首次接近、穿越、收复和后续延伸。目标与止损同帧出现而缺少更细路径时，选择「路径不明」。主动放弃也可记录，便于核对选择偏差。结果与决策质量分开复盘。
+## Decision review
 
-本版本不预填交易方向、不输出未经校准的触及概率。验证需要按日期留出检验期、对照基线、计入买卖价差和费用。期权收益还受时间和波动率变化影响，不能直接用标的位移代替。
+Before advancing the replay, record the boundary, horizon, invalidation condition and planned exit. Track approaches, breaks, reclaims and extensions separately. If a target and stop were both reached between snapshots and the order is unknown, mark the path unknown. Include skipped opportunities to examine selection bias.
+
+The journal separates process quality from outcomes. Testing predictive value would require chronological holdouts, comparable baselines and executable prices including spreads and fees. The demo reports no calibrated win probability or investment performance.

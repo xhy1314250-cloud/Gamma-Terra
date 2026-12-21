@@ -1,8 +1,8 @@
-# GammaTerra v2 · 离线快照
+# GammaTerra v2 snapshot format
 
-[使用方法](../README.md) · [理论与局限](METHOD.md)
+[Open the dashboard](https://xhy1314250-cloud.github.io/Gamma-Terra/) · [Method guide](METHOD.md)
 
-页面接受一个或多个 UTF-8 JSON 文件。下面是可直接导入的虚构单帧。独立数据提供者只需提交结果。缺失的可选字段请省略或填 null，数值使用 JSON 数字。
+Use **Import snapshots** to open one or more UTF-8 JSON files. The viewer consumes precomputed observations. Use numbers for numeric fields. Omit unavailable optional fields or set them to null. This fictional example can be imported as a single frame.
 
 ```json
 {
@@ -29,30 +29,32 @@
 }
 ```
 
-## 帧与时间
+## Frames
 
-- `symbol` 为 SPX 或 SPY。每个来源、标的和时间只提供一帧。相同键保留最后导入的有效记录。时间使用带时区的 ISO 字符串或 Unix 毫秒，显示按纽约时间分日。图按帧等距排列，间隔超过六分钟的现价线断开，最多显示最近 48 帧和附近 17 档。
-- `source` 选 `egex`，逐档必填 `strike` 和 `egex`。外部 EHG 请使用 `snapshot` 和 `ehg`。每帧行权价必须唯一，Call 与 Put 放在同一档的 `legs` 内。请在上游完成同到期日、同单位和同时间对齐。
-- `spot` 必须为正。可选 `net` 为同口径总额，`call / put / flip` 为上墙、下墙和零点。EM 需同时提供 `lower / upper / expiry`，到期日格式 YYYY-MM-DD。跨日和不同到期日请分组导入。
-- 可选 `weak / delayed / fallback` 是证据受限、延迟与简化标记。覆盖率 `coverage` 使用 0 到 1，含义随来源而异。
-- 各档可附 `sgex / ehg / gex`，分别是 SGEX、外部 EHG、Dealer GEX。敞口采用美元名义尺度，使用前核实数据商口径。地形 `terrain` 选 `well / mine / flat`。
+- Choose SPX or SPY for `symbol`. Use an ISO timestamp with an explicit offset or Unix milliseconds for `asOf`. The viewer groups frames by source, symbol and New York date. For duplicate timestamps within a group, the last valid frame wins.
+- Set `source` to `egex` for EGEX results. Each unique strike requires `strike` and `egex`. For external EHG use `snapshot` and `ehg`. Combine calls and puts at one strike in `legs`. Align timestamps, units and expiries upstream. Import different expiries separately.
+- Supply positive `spot`. Optional `net` is the source aggregate. The fields `call`, `put` and `flip` represent walls and the zero crossing. Supply `lower`, `upper` and `expiry` together for an expected move. Use YYYY-MM-DD for expiry.
+- Flags `weak`, `delayed` and `fallback` indicate limited evidence, delayed data and a simplified estimate. The optional `coverage` fraction ranges from zero to one and depends on the source.
+- Optional strike measures `sgex`, `ehg` and `gex` carry signed exposure, external EHG and dealer GEX. Confirm the source uses comparable USD exposure units. Terrain values are `well`, `mine` and `flat`.
 
-## 合约与状态
+## Contract and state fields
 
-| 字段 | 语义 |
+| Fields | Meaning |
 | --- | --- |
-| legs.right | C 或 P，每档每侧最多一条 |
-| iv / svi / ivMove / priceMove | IV 与拟合值按百分数，变化按波动率点和权利金点 |
-| delta / gamma / vega / oi | 单腿敏感度，Vega 按一个波动率点，OI 按合约张数 |
-| pressure | buy 买方抬价增权，sell 卖方压价增权，mixed 未共振，missing 缺证据 |
-| position | long 偏长 Gamma，short 偏短 Gamma，flat 未定，统一采用做市侧假设 |
-| state.phase / velocity / acceleration | 归一化位置，参考边缘为正负一，速度与加速度按分钟 |
-| regime / age | calm、transition、unstable 和 early、middle、late |
-| crowding / purchasing | 0 到 100 的拥挤度和购买力分数 |
-| effort / response | 主动净流与价格响应的标准分 |
-| shortWave / mediumWave / longWave | 0 到 100 的短、中、长尺度能量 |
-| iv30 / forecast30 / trailing30 | 30 日隐含、当时对未来的预测、过去实现波动率，年化百分数 |
+| legs.right | C or P, at most one per side per strike |
+| iv, svi, ivMove, priceMove | Observed and fitted IV as percentages, change in volatility points and change in premium points |
+| delta, gamma, vega, oi | Per-leg sensitivities, vega per volatility point and open contracts |
+| pressure | buy or sell for aligned repricing, mixed for disagreement, missing for insufficient evidence |
+| position | long, short or flat under the inferred dealer gamma convention |
+| state.phase, velocity, acceleration | Relative displacement with reference edges at positive and negative one, points per minute and points per minute squared |
+| regime, age | calm, transition or unstable and early, middle or late |
+| crowding, purchasing | Crowding and buying power scores from 0 to 100 |
+| effort, response | Standardized aggressive net flow and price response |
+| shortWave, mediumWave, longWave | Relative energy on short, medium and long horizons from 0 to 100 |
+| iv30, forecast30, trailing30 | Annualized 30-day implied, forecast realized and trailing realized volatility in percent |
 
-页面支持旧 v1 封装和带逐档 EHG 的历史 summary。历史来源按源时间去重，跳过标为过期的主快照。旧 v1 自研快照的主列按原来源解释。缺少辅助列时显示空值，不能据此推断中性。
+## Replay and export
 
-导出 CSV 只包含当前帧的逐档汇总。审计 JSON 另行导出，按帧记录输入、过程、纪律、选择、结果、备注和修订历史。审计记录仅驻留在当前页面，导出文件请自行妥善保存。
+The heatmap displays up to 48 equally spaced frames and 17 nearby strikes. Gaps longer than six minutes break the spot line. Missing fields remain blank. The viewer also accepts legacy v1 data and supported external EHG summaries. Stale primary snapshots are skipped.
+
+The CSV export contains the current strike table. Journal JSON contains the decisions, evidence, outcomes and revisions recorded during this session. Export it before closing the tab. Keep exported files private if they include sensitive information.
