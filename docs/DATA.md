@@ -1,68 +1,58 @@
-# 接入已计算的 EHG 快照
+# GammaTerra v2 · 离线快照
 
-[返回首页](../README.md)　·　[方法说明](METHOD.md)
+[使用方法](../README.md) · [理论与局限](METHOD.md)
 
-下载并打开 index.html，点击「导入快照」，可多选 UTF-8 JSON 文件。每次导入替换工作区。建议按交易日导入，单批合计最多 160 MB。文件在浏览器内处理，无需开启网络服务。导入后默认打开帧数最多的日期，数量相同时选择较新日期。
-
-## GammaTerra v1
-
-下面是可直接保存为 JSON 的虚构示例。复制整段后导入即可看到一帧。
+页面接受一个或多个 UTF-8 JSON 文件。下面是可直接导入的虚构单帧。独立数据提供者只需提交结果。缺失的可选字段请省略或填 null，数值使用 JSON 数字。
 
 ```json
 {
-  "version": 1,
-  "frames": [
-    {
-      "symbol": "SPX",
-      "asOf": "2025-05-06T10:00:00-04:00",
-      "source": "snapshot",
-      "spot": 6016.5,
-      "net": -12000000,
-      "flip": 6005,
-      "call": 6020,
-      "put": 5980,
-      "lower": 5982,
-      "upper": 6022,
-      "expiry": "2025-05-06",
-      "coverage": 0.84,
-      "weak": false,
-      "delayed": false,
-      "fallback": false,
-      "strikes": [
-        {"strike": 6010, "ehg": 9000000, "gex": 4000000},
-        {"strike": 6015, "ehg": -6000000, "gex": 5000000},
-        {"strike": 6020, "ehg": -15000000, "gex": -10000000}
-      ]
-    }
-  ]
+  "version": 2,
+  "frames": [{
+    "symbol": "SPX",
+    "source": "egex",
+    "asOf": "2025-05-06T10:05:00-04:00",
+    "expiry": "2025-05-06",
+    "spot": 6001,
+    "net": 3000000,
+    "put": 5995,
+    "call": 6005,
+    "lower": 5980,
+    "upper": 6020,
+    "strikes": [
+      {"strike": 5995, "egex": 7000000, "sgex": 8500000, "terrain": "well",
+       "legs": [{"right": "P", "iv": 21.3, "svi": 21.6, "oi": 1520, "pressure": "sell", "position": "long", "ivMove": -0.4, "priceMove": -1.1}]},
+      {"strike": 6005, "egex": -4000000, "sgex": -3200000, "terrain": "mine",
+       "legs": [{"right": "C", "iv": 21.6, "svi": 21.1, "oi": 1850, "pressure": "buy", "position": "short", "ivMove": 0.5, "priceMove": 1.4}]}
+    ],
+    "state": {"phase": 0.28, "regime": "transition", "iv30": 19.5, "forecast30": 18.7, "trailing30": 17.9}
+  }]
 }
 ```
 
-| 字段 | 约定 |
-|---|---|
-| symbol | 必填，SPX 或 SPY |
-| asOf | 必填，源时间，使用带时区的 ISO 8601 或 Unix 毫秒。以美东日期分组 |
-| spot | 必填，与该帧敞口同口径的标的价格，必须为正数 |
-| strikes | 至少一档。strike 为正数，ehg 为带符号的数值，gex 可空。行权价重复会拒绝该帧 |
-| source | snapshot 表示外部 EHG，egex 表示独立的研究估计，demo 为合成演示。其他值归入「导入 EHG」 |
-| net | 数据源给出的全局净敞口。逐档不完整时也不在前端反推 |
-| call、put、flip | 分别为 Call Wall、Put Wall 和 EHG 零点，单位同标的 |
-| lower、upper、expiry | EM 下沿、上沿和到期日。到期日采用 YYYY-MM-DD。三者应同时提供，且到期日不早于源日期 |
-| coverage | 可选，成交方向等流量的覆盖比例，取值从 0 到 1，无胜率含义 |
-| weak、delayed、fallback | 布尔值，表示压力不明确、延迟或估计退化。任一为真时暂缓环境判断 |
+## 帧与时间
 
-敞口以美元数字输入，不使用缩写。接入前应统一到相同的标的变动基准、乘数、头寸视角与期限范围。客户端不自动转换单位。按标的、来源类别和源时间去重，重复项保留最后一份。来自不同供应商或不同到期范围的数据请分批导入。标准格式中 EM 的时间同步由提供方负责。
+- `symbol` 为 SPX 或 SPY。每个来源、标的和时间只提供一帧。相同键保留最后导入的有效记录。时间使用带时区的 ISO 字符串或 Unix 毫秒，显示按纽约时间分日。图按帧等距排列，间隔超过六分钟的现价线断开，最多显示最近 48 帧和附近 17 档。
+- `source` 选 `egex`，逐档必填 `strike` 和 `egex`。外部 EHG 请使用 `snapshot` 和 `ehg`。每帧行权价必须唯一，Call 与 Put 放在同一档的 `legs` 内。请在上游完成同到期日、同单位和同时间对齐。
+- `spot` 必须为正。可选 `net` 为同口径总额，`call / put / flip` 为上墙、下墙和零点。EM 需同时提供 `lower / upper / expiry`，到期日格式 YYYY-MM-DD。跨日和不同到期日请分组导入。
+- 可选 `weak / delayed / fallback` 是证据受限、延迟与简化标记。覆盖率 `coverage` 使用 0 到 1，含义随来源而异。
+- 各档可附 `sgex / ehg / gex`，分别是 SGEX、外部 EHG、Dealer GEX。敞口采用美元名义尺度，使用前核实数据商口径。地形 `terrain` 选 `well / mine / flat`。
 
-## 兼容历史 summary
+## 合约与状态
 
-可直接导入带有 data.spx_effective_gamma_strikes 或 data.spy_effective_gamma_strikes 的快照。接受对象或单元素数组，读取 asOf、aggregate 和 strikes。行权价使用 strike，逐档读取 ehg 和 dealerGex。缺少 EHG 时不会用普通 GEX 替补。已在 _stale 中标明过期的对应来源会跳过。
+| 字段 | 语义 |
+| --- | --- |
+| legs.right | C 或 P，每档每侧最多一条 |
+| iv / svi / ivMove / priceMove | IV 与拟合值按百分数，变化按波动率点和权利金点 |
+| delta / gamma / vega / oi | 单腿敏感度，Vega 按一个波动率点，OI 按合约张数 |
+| pressure | buy 买方抬价增权，sell 卖方压价增权，mixed 未共振，missing 缺证据 |
+| position | long 偏长 Gamma，short 偏短 Gamma，flat 未定，统一采用做市侧假设 |
+| state.phase / velocity / acceleration | 归一化位置，参考边缘为正负一，速度与加速度按分钟 |
+| regime / age | calm、transition、unstable 和 early、middle、late |
+| crowding / purchasing | 0 到 100 的拥挤度和购买力分数 |
+| effort / response | 主动净流与价格响应的标准分 |
+| shortWave / mediumWave / longWave | 0 到 100 的短、中、长尺度能量 |
+| iv30 / forecast30 / trailing30 | 30 日隐含、当时对未来的预测、过去实现波动率，年化百分数 |
 
-历史格式中的 SPX 区间只在同日到期、市场窗口未关闭、区间源与 EHG 源相差不超过 60 秒且区间未标为过期时显示。SPY 不借用 SPX 的区间。历史格式的数组若含多个元素仅取首项，请预先拆分多期限产品。
+页面支持旧 v1 封装和带逐档 EHG 的历史 summary。历史来源按源时间去重，跳过标为过期的主快照。旧 v1 自研快照的主列按原来源解释。缺少辅助列时显示空值，不能据此推断中性。
 
-## 回放与导出
-
-同一天只剩一帧时，播放按钮禁用，仍可查看逐档数据。点击「导出本帧 CSV」保存选中时刻的行权价、两种敞口、墙位、零点与 EM。导出使用未缩写的数字，时间为美东时间。导出结果保留输入数据的使用限制。
-
-## 分发边界
-
-为他人提供数据时，仅传递获得分发授权的最终指标。私有推断、校准、权重、上游账户和原始成交记录由受控环境管理。发到浏览器的字段均可被使用者读取，请依据实际授权决定粒度。公开示例只包含虚构观测。
+导出 CSV 只包含当前帧的逐档汇总。审计 JSON 另行导出，按帧记录输入、过程、纪律、选择、结果、备注和修订历史。审计记录仅驻留在当前页面，导出文件请自行妥善保存。
