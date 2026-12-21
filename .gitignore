@@ -1,0 +1,9 @@
+# Only the reviewed product files belong in a release.
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/docs/
+!/docs/METHOD.md
+!/docs/DATA.md
+!/docs/preview.svg
