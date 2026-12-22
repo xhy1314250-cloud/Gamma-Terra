@@ -4,6 +4,24 @@
 
 A strike with large open interest can coincide with repeated reversals in one session and rapid acceleration in another. GammaTerra separates the size of the position, the evidence for its direction and the price response that follows.
 
+## Model layers and coverage
+
+The reference for current and legacy GammaTerra projects is *Effective Dealer Gamma Exposure: A Posterior Inventory and Reaction-Band Framework* (May 2026, sections 4–13 and 15–17). The paper uses **EGEX**. **EHG** is the project’s historical label for the same concept. The labels do not specify where the data came from or guarantee identical implementations.
+
+**Effective Dealer Gamma Exposure** describes how estimated dealer hedging demand responds to a change in the underlying at a particular price, time and horizon. The interpretation depends on likely inventory, volatility dynamics and the liquidity available to absorb hedging activity.
+
+| Layer | What it represents |
+| --- | --- |
+| Raw GEX | Nominal exposure from the available inventory and sensitivities |
+| Dealer-signed GEX | Inferred dealer positioning and effective inventory |
+| Volatility-adjusted GEX | Sensitivity to changes in the volatility surface, including skew and vanna |
+| Active EGEX | The potential hedging response as price enters or leaves a strike’s reaction band, with maturity and product context |
+| Impact-adjusted EGEX (IEGEX) | The potential price impact of active exposure given market depth and liquidity |
+
+The effective flip refers to a sign change in net effective exposure along the price axis. A raw exposure crossing alone cannot establish this boundary. A strike-level sign suggests a local tendency. Assessing the overall feedback regime also requires liquidity and impact information.
+
+**Coverage matters.** The viewer displays observations supplied to it. The local research adapter produces a simplified estimate. Legacy snapshots preserve the provider’s original numbers. Neither the display label nor an imported field certifies that the full active or impact-adjusted model was evaluated. SGEX remains a separate project comparator.
+
 ## From a quote to an exposure estimate
 
 ### 1. Establish the volatility baseline
@@ -14,7 +32,7 @@ On the chart, gold dots are observations and the green line is the fitted refere
 
 ### 2. Infer positioning
 
-Open interest counts outstanding contracts. It cannot identify the dealer side of a trade. GammaTerra uses relative pricing and identifiable trade pressure to update a working assessment of long or short dealer gamma. A synchronized external EHG observation can provide additional context. Overlapping inputs may make those estimates dependent.
+Open interest counts outstanding contracts. It cannot identify the dealer side of a trade. GammaTerra uses relative pricing and identifiable trade pressure to update a working assessment of long or short dealer gamma. A synchronized saved estimate can also inform a research calculation. Comparing an estimate with its own inputs cannot independently validate it.
 
 The displayed position describes one contract. Exposure at a strike combines the available legs, so a large call and put can partially offset each other.
 
@@ -45,7 +63,7 @@ SGEX describes the distribution of signed gamma exposure across open positions. 
 | Flip | A possible change in the sign of hedging feedback | Unstable pricing or no reliable crossing |
 | Expected move (EM) | A volatility scale for a specified horizon | A new event or a material repricing |
 
-Positive exposure suggests potential damping. Negative exposure suggests potential amplification in either direction. A local reading can have the opposite sign from the aggregate. External EHG snapshots retain the source definitions of walls and crossings.
+Positive exposure suggests potential damping. Negative exposure suggests potential amplification in either direction. A local reading can have the opposite sign from the aggregate. Legacy snapshots retain the source definitions of walls and crossings.
 
 ## Pendulum and flow
 

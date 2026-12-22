@@ -29,13 +29,17 @@ Use **Import snapshots** to open one or more UTF-8 JSON files. The viewer consum
 }
 ```
 
+## Naming and provenance
+
+EGEX is Effective Dealer Gamma Exposure. EHG is the legacy GammaTerra name for the same framework. The viewer displays EGEX as the primary metric and keeps the source and original field names separate. Historical CSV exports retain `ehg_usd`. Current exports use `egex_usd`. Keep these records separate until their horizons, units, coverage and model variants have been reconciled.
+
 ## Frames
 
 - Choose SPX or SPY for `symbol`. Use an ISO timestamp with an explicit offset or Unix milliseconds for `asOf`. The viewer groups frames by source, symbol and New York date. For duplicate timestamps within a group, the last valid frame wins.
-- Set `source` to `egex` for EGEX results. Each unique strike requires `strike` and `egex`. For external EHG use `snapshot` and `ehg`. Combine calls and puts at one strike in `legs`. Align timestamps, units and expiries upstream. Import different expiries separately.
+- Set `source` to `egex` for EGEX results. Each unique strike requires `strike` and `egex`. For historical EGEX snapshots in the legacy format use `snapshot` and `ehg`. Combine calls and puts at one strike in `legs`. Align timestamps, units and expiries upstream. Import different expiries separately.
 - Supply positive `spot`. Optional `net` is the source aggregate. The fields `call`, `put` and `flip` represent walls and the zero crossing. Supply `lower`, `upper` and `expiry` together for an expected move. Use YYYY-MM-DD for expiry.
 - Flags `weak`, `delayed` and `fallback` indicate limited evidence, delayed data and a simplified estimate. The optional `coverage` fraction ranges from zero to one and depends on the source.
-- Optional strike measures `sgex`, `ehg` and `gex` carry signed exposure, external EHG and dealer GEX. Confirm the source uses comparable USD exposure units. Terrain values are `well`, `mine` and `flat`.
+- Optional strike measures `sgex`, `ehg` and `gex` carry SGEX, a saved effective exposure estimate and dealer GEX. Confirm the source uses comparable USD exposure units. Terrain values are `well`, `mine` and `flat`.
 
 ## Contract and state fields
 
@@ -55,6 +59,6 @@ Use **Import snapshots** to open one or more UTF-8 JSON files. The viewer consum
 
 ## Replay and export
 
-The heatmap displays up to 48 equally spaced frames and 17 nearby strikes. Gaps longer than six minutes break the spot line. Missing fields remain blank. The viewer also accepts legacy v1 data and supported external EHG summaries. Stale primary snapshots are skipped.
+The heatmap displays up to 48 equally spaced frames and 17 nearby strikes. Gaps longer than six minutes break the spot line. Missing fields remain blank. The viewer also accepts legacy v1 data and supported legacy EHG summaries. Stale primary snapshots are skipped.
 
 The CSV export contains the current strike table. Journal JSON contains the decisions, evidence, outcomes and revisions recorded during this session. Export it before closing the tab. Keep exported files private if they include sensitive information.

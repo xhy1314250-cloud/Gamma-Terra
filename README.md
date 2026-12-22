@@ -2,7 +2,7 @@
 
 **[Open the interactive dashboard →](https://xhy1314250-cloud.github.io/Gamma-Terra/)** &nbsp; · &nbsp; [Method guide](docs/METHOD.md) &nbsp; · &nbsp; [Snapshot format](docs/DATA.md) &nbsp; · &nbsp; [Offline copy](https://github.com/xhy1314250-cloud/Gamma-Terra/raw/refs/heads/main/index.html)
 
-GammaTerra maps where options hedging may dampen or amplify price moves. Its proprietary **EGEX** measure brings together volatility pricing, inferred positioning and evidence of buying or selling pressure at individual strikes.
+GammaTerra maps where options hedging may dampen or amplify price moves. Its proprietary **Effective Dealer Gamma Exposure (EGEX)** measure brings together volatility pricing, inferred positioning and evidence of buying or selling pressure at individual strikes.
 
 [![Synthetic SPX session showing EGEX by strike, spot history and the current exposure profile](docs/preview.svg)](https://xhy1314250-cloud.github.io/Gamma-Terra/)
 
@@ -21,7 +21,9 @@ The browser demo opens without a download or account. Choose SPX or SPY. Each sy
 | --- | --- |
 | **EGEX** | Which strikes could have the strongest hedging feedback under current conditions? |
 | SGEX | Where does signed exposure concentrate across open positions? |
-| External EHG | Does an independently supplied estimate tell a similar story? |
+| Dealer GEX | How does the supplied dealer exposure series compare with the effective estimate? |
+
+**Terminology.** GammaTerra uses **EHG** as a legacy label for the EGEX framework described in *Effective Dealer Gamma Exposure: A Posterior Inventory and Reaction-Band Framework* (May 2026). The label identifies the concept. A separate source tag distinguishes saved snapshots, research estimates and synthetic observations. See the [model layers and coverage](docs/METHOD.md#model-layers-and-coverage).
 
 ## Privacy and scope
 
