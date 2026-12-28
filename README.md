@@ -1,5 +1,18 @@
 # GammaTerra · EGEX Options Studio
 
+**[English research terminal](https://app.gamma-terra.com/en)** · [Overview](https://app.gamma-terra.com/en/home) · [SPXW playbook](https://app.gamma-terra.com/en#plan) · [Paper holdings](https://app.gamma-terra.com/en#portfolio)
+
+The hosted terminal displays published research snapshots. Check the timestamp on each panel. The equity close, underlying bar and options observations can refer to different times. Collection depends on a separate local process. An open browser tab cannot refresh the upstream feed.
+
+- Compare Treasury yields with monthly, weekly and daily ranges, then check opening ranges.
+- Inspect changes in call and put walls alongside unusual strike-level implied volatility. Volume growth alone cannot establish buyer initiation. Missing coverage limits the display to observation.
+- Review hypothetical index levels separately from premium risk. The risk calculator uses user-entered prices. Paper holdings show recorded weights alongside future targets.
+- Explore equity screens, put strategies, historical activity and model comparisons. Historical results are descriptive.
+
+[Public interface source](portal/index.html) requires the hosted same-origin data service. The repository excludes credentials, underlying datasets, private inference code and brokerage records.
+
+## Offline studio
+
 **[Open the interactive dashboard →](https://xhy1314250-cloud.github.io/Gamma-Terra/)** &nbsp; · &nbsp; [Method guide](docs/METHOD.md) &nbsp; · &nbsp; [Snapshot format](docs/DATA.md) &nbsp; · &nbsp; [Offline copy](https://github.com/xhy1314250-cloud/Gamma-Terra/raw/refs/heads/main/index.html)
 
 GammaTerra maps where options hedging may dampen or amplify price moves. Its proprietary **Effective Dealer Gamma Exposure (EGEX)** measure brings together volatility pricing, inferred positioning and evidence of buying or selling pressure at individual strikes.
@@ -29,4 +42,4 @@ The browser demo opens without a download or account. Choose SPX or SPY. Each sy
 
 The public site includes the viewer, synthetic observations and documentation. The private engine handles smile fitting, position inference and contract weighting separately. The browser reads precomputed results. Imported files and journal entries stay in the tab unless you export them.
 
-This is a research and replay tool. It has no live feed or broker connection. Exposure estimates cannot establish actual dealer trades, predict returns or guarantee a price boundary.
+The offline demo uses synthetic data. Neither interface executes orders. Exposure estimates cannot establish actual dealer trades, predict returns or guarantee a price boundary.
