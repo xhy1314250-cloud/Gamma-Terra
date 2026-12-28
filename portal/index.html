@@ -15,7 +15,7 @@ function holdings(data,en){
 }
 function pulseBoard(data,en){
  const t=(a,b)=>en?a:b,x=data.pulse||{},n=v=>v==null?'—':Number(v).toFixed(2),age=(Date.now()-Date.parse(x.at))/1000
- const head='<h2>SPXW · '+'Call / Put radar'+'</h2>'
+ const head='<a class=btn href="#lab">'+'IV & flow backtests →'+'</a><p>'+'Indicative trades delayed 15 min · live aggressor unverified'+'</p><h2>SPXW · '+'Call / Put radar'+'</h2>'
  const state=x.status==='login'?'Sign in on the collector PC':'Waiting for fresh session data'
  const time=x.at?' · '+x.at.slice(0,19).replace('T',' ')+' ET':''
  if(!(age>=0&&age<=90&&x.spot&&x.status!=='stale'))return head+state+time
@@ -26,6 +26,45 @@ function pulseBoard(data,en){
  (x.mines.length?tbl('Side|Strike|IV %|Rise (pp)|Relative spike|Δ contracts',x.mines.map(m=>[m.side,n(m.k),n(m.iv),n(m.rise),n(m.z),m.volume])):'No confirmed IV outliers yet.')+
  '<p>'+'IV spikes can make options expensive. R/R uses index points, not premium returns or win probability. Quote times unverified.'+'</p>'+
  (pause?'Event check pending':x.plans.length?tbl('Paper contract|Reference|Stop|Target|R/R',x.plans.map(a=>[a.contract,...[a.entry,a.stop,a.target,a.rr].map(n)])):'No qualified scenario.')
+}
+
+function mineBoard(data,en){
+ const t=(a,b)=>en?a:b,r=data.mine
+ if(!r)return ''
+ const fmt=x=>x==null?'—':Number(x).toFixed(2),label='Sample|Signals|Wins|Win %|Avg win / loss|Mean $|Net $|Days'
+ function section(key,tail){
+  const iv=key==='iv_first',rows=[],notes=[]
+  for(const [group,parts] of Object.entries(r[key])){
+   const x=parts[tail],a=x.rows[0],b=x.rows[1]
+   const labels=iv?['IV spike','+ monthly flow']:['Ask pressure','+ IV up','+ IV spike']
+   x.rows.forEach((v,i)=>rows.push([group+' · '+labels[i],...v]))
+   notes.push(group+'　'+(iv?'Mean $ ':'Change $ ')+fmt(iv?a[4]:b[4]-a[4])+'　95% ['+x.ci.join(', ')+']　'+'excluding top two $'+x.trim)
+  }
+  return tbl(label,rows)+'<p>'+notes.join('<br>')+'</p>'
+ }
+ let h='<h2>'+'Call & Put · IV and buying pressure'+'</h2>'+
+ '<p>'+'Nov 9 – Dec 8, 2026 · 21 sessions. SPX trades have matched pre-trade quotes. SPXW results use monthly SPX pressure at the same strike, not 0DTE trade direction.'+'</p>'+
+ '<p>'+'Alpaca entitlement check · Dec 28. Indicative trades delayed 15 min. OPRA unavailable. No live confirmation.'+'</p>'
+ for(const [k,title] of [['iv_first','SPXW · strict IV spikes'],['rolling','Rolling 5 min · by side'],['trades','Sensitivity · fixed 5 min']]){
+  h+='<details '+(k==='iv_first'?'open':'')+'><summary>'+title+'</summary>'+section(k,0)+'<details><summary>'+'Last 14 sessions'+'</summary>'+section(k,1)+'</details></details>'
+ }
+ h+='<p>'+'Next minute ask to bid 15 minutes later, one contract, $1.30 fees. IV up means any increase. A spike also requires +0.5 vol points and a relative score ≥ 2. Confidence intervals resample dates. Groups overlap. No portfolio simulation.'+'</p>'
+ if(r.history){
+  const a=r.history
+  let part='<h3>'+'Same-contract SPXW history'+'</h3>'+'Trades / eligible / quote matches within 1s'+'　'+[a.raw,a.eligible,a.matched].join(' / ')
+  for(const i of [0,1]){
+   const rows=[],notes=[]
+   for(const [s,v] of Object.entries(a.groups)){
+    const labels=['Spike','Uptick dominance','Strong upticks','Near quote']
+    v[i].rows.forEach((row,j)=>rows.push([s+' · '+labels[j],...row]))
+    notes.push(s+' · '+'Uptick mean change 95% CI'+' ['+v[i].ci.join(', ')+']')
+   }
+   part+='<details '+(i?'':'open')+'><summary>'+(i?'Last 14 sessions':'All 21 sessions')+'</summary>'+tbl(label,rows)+notes.join('<br>')+'</details>'
+  }
+  h+=part+'<p>'+'Upticks measure price changes, not verified buyers. Strong = at least two classified prints, $25k on upticks and at least 65% of classified premium. Near quotes use the same gates and the preceding minute snapshot within one second.'+'</p>'
+ }
+ h+='<details><summary>'+'Sampling & exclusions'+'</summary>'+'Nearest unexpired standard SPX series, same side and strike for the 0DTE proxy. At least two bid/ask prints, ≥ $25k at the ask and ≥ 65% of classified premium. Strongest qualifying strike per side within 75 points OTM. Rolling and IV-first scans use a 17-minute same-side cooldown. Fixed windows may overlap. Four of 222 IV events lack executable quotes. Blank statistics mean insufficient observations.'+'</details>'
+ return h
 }
 
 let d,view,sym='SPX',expiry='',query='',ok=false
@@ -66,7 +105,7 @@ function draw(reset=false){
  card('Cash secured & spreads · '+r.putDate,tbl('Ticker|Expiry|Short|Long|Credit $|Cost basis|Max loss $|Annualized|Earnings|Screen',r.puts.filter(z=>match(z.symbol)).map(z=>[z.symbol,z.expiry,z.strike,z.buy,n(z.credit),n(z.cost),n(z.loss),pct(z.annual),z.earn,z.blocks?.length?'Blocked':'Review'])))
  }
  if(view==='flow')body=card('Historical tag counts · may overlap',tbl('Day|Large prints|Short bursts|Repeated|Directional|Unclassified',Object.entries(r.flow).reverse().map(([k,z])=>[k,...z.map(t=>t.n)])))
- if(view==='lab')body=['all','aligned'].map(k=>card(k==='all'?'All historical events':'EM alignment subset',tbl('Model|Events|Profitable|Mean P&L $|Brier',r.study[k].map(x=>[x.name,x.n,x.w,n(x.ev),n(x.brier)])))).join('')
+ if(view==='lab')body=card('',mineBoard(d,true))+['all','aligned'].map(k=>card(k==='all'?'All historical events':'EM alignment subset',tbl('Model|Events|Profitable|Mean P&L $|Brier',r.study[k].map(x=>[x.name,x.n,x.w,n(x.ev),n(x.brier)])))).join('')
  if(view==='risk'){
  filters=['Entry ask','Target bid','Stop bid','Round-trip fee ($)'].map((s,i)=>'<label>'+s+' <input type=number min=0 step=.01 id=i'+i+'></label> ').join('')
  body=card('Long option · one contract · 100 multiplier','<div id=result></div>Use bid estimates for exits. No probability estimate.')
