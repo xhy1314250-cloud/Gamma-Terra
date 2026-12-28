@@ -1,0 +1,98 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>GammaTerra | Options research</title><style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:dark}body{--bg:#0b0e13;--panel:#10151d;--ink:#e7ecf3;--mut:#98a6ba;--line:#232d3a;--teal:#2dd4bf;--red:#fb8888;--gold:#f1be63;--soft:#143332;margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 Inter,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}a{text-decoration:none;color:inherit}a:hover,b,.green{color:var(--teal)}.red{color:var(--red)}.gold{color:var(--gold)}small,p,footer,summary{color:var(--mut)}small{font-size:12px}header{background:var(--bg);border-bottom:1px solid var(--line)}.bar,.row,.brand,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar,.row{justify-content:space-between}.bar{min-height:68px}.brand{font-size:20px;font-weight:850;letter-spacing:-.65px;gap:9px}.mark{background:linear-gradient(145deg,#2cdfc4,#088779);display:grid;place-items:center;width:30px;height:30px;border-radius:9px;box-shadow:0 2px 14px #14b8a62e}.wrap,main{width:min(1150px,92%);margin:auto}button,.btn,input,select{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:8px 14px;max-width:100%}button,.btn,summary{cursor:pointer}button:hover,.btn:hover,select:hover{border-color:var(--teal)}.primary,.primary:hover{background:linear-gradient(130deg,#14b8a6,#2dd4bf);color:#031e1c;font-weight:750;border:0}h1,h2,h3,p{margin:0}h2{font-size:20px}h3{font-size:16px}article{padding:21px;border:1px solid var(--line);border-radius:14px;background:var(--panel);min-width:0}.eyebrow{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:2px}footer{border-top:1px solid var(--line);padding:24px 0;margin-top:40px;font-size:12px}svg{display:block;max-width:100%}.pill,button.on{background:var(--soft);color:var(--teal);border:1px solid #14b8a64d;border-radius:7px}.pill{display:inline-block;font-size:12px;padding:3px 8px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.big{font-size:27px;letter-spacing:-.5px;font-weight:670}.mini{font-size:12px;color:var(--mut)}@media(max-width:800px){.grid{grid-template-columns:1fr}.bar{gap:8px;min-height:58px}.brand{font-size:17px}.mark{width:25px;height:25px}article{padding:14px}.actions{gap:6px}button,.btn,input,select{padding:7px 10px;font-size:13px}}
+
+main{width:min(1200px,94%);margin:auto}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:24px 0}header strong{font-size:22px;margin-right:auto}strong,b,.on{color:var(--teal)}nav{border-block:1px solid var(--line);padding:12px 0}nav a,header a{padding:5px 8px}nav a:hover{background:var(--soft)}article{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:15px 0;overflow:hidden}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:24px 0 0}h2{margin:0 0 10px;font-size:18px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}td,th{padding:9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th,footer,small,#state{color:var(--mut)}footer{padding-bottom:48px}select,input{max-width:100%;padding:9px}svg{width:100%;height:100px}#state{margin-top:14px}.bad{color:var(--red)}a{cursor:pointer}
+</style><main><header><strong><a href="/en/home">GammaTerra</a></strong><a id=zh href="/">ZH</a><a class="btn primary" href="#portfolio">Holdings</a></header><nav></nav><div id=state>Checking publication…</div><h1></h1><div id=filters></div><section></section><footer>All times Eastern. Data may be delayed or incomplete. Research and paper simulations only. Options can lose the entire premium. No trade execution.</footer></main>
+<script>
+const $=s=>document.querySelector(s),esc=x=>String(x??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),n=x=>x==null?'—':Number(x).toFixed(2),pct=x=>x==null?'—':n(x)+'%',card=(title,body)=>'<article>'+(title?'<h2>'+title+'</h2>':'')+body+'</article>',tbl=(h,rows)=>'<div class=scroll><table><thead><tr>'+h.split('|').map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+function holdings(data,en){
+ const t=(a,b)=>en?a:b,p=v=>(100*v).toFixed(1)+'%',a=data.targets,b=data.paper
+ if(!b)return 'Paper book pending'
+ const keys=[...new Set([...Object.keys(a['10']),...Object.keys(a['15']),...Object.keys(b['10']),...Object.keys(b['15'])])].filter(s=>[a,b].some(x=>x['10'][s]||x['15'][s]))
+ return '<h2>'+'Paper holdings & next targets'+'</h2>'+data.day+' → '+data.next+' · '+'No brokerage account connected. Targets are unfilled until recorded.'+
+ tbl('Asset|10% held|10% target|15% held|15% target',keys.map(k=>[k,...['10','15'].flatMap(v=>[p(b[v][k]||0),p(a[v][k]||0)])]))+
+ '<p>'+'Cumulative returns · 10% / 15% / SPY'+'　'+data.returns.at(-1).slice(1).map(x=>x.toFixed(2)+'%').join(' / ')+'</p>'
+}
+function pulseBoard(data,en){
+ const t=(a,b)=>en?a:b,x=data.pulse||{},n=v=>v==null?'—':Number(v).toFixed(2),age=(Date.now()-Date.parse(x.at))/1000
+ const head='<h2>SPXW · '+'Call / Put radar'+'</h2>'
+ const state=x.status==='login'?'Sign in on the collector PC':'Waiting for fresh session data'
+ const time=x.at?' · '+x.at.slice(0,19).replace('T',' ')+' ET':''
+ if(!(age>=0&&age<=90&&x.spot&&x.status!=='stale'))return head+state+time
+ const pause=data.events.items.some(([v])=>Date.now()>=Date.parse(v)-900000&&Date.now()<=Date.parse(v)+1800000)||x.expiry>data.events.through
+ return head+'<b>'+'Watch only · aggressive buying unverified'+'</b>'+time+
+ tbl('Spot|Call wall / Δ|Put wall / Δ|ATM IV|Straddle EM|EGEX proxy',[[n(x.spot),n(x.call)+' / '+n(x.dc),n(x.put)+' / '+n(x.dp),n(x.atm)+'%',n(x.em),n(x.net)]])+
+ (x.oi?tbl('Put OI / Δ|Call OI / Δ|Initial EM band',[[n(x.oi.Poi)+' / '+n(x.move.Poi),n(x.oi.Coi)+' / '+n(x.move.Coi),x.band.map(n).join(' – ')]]):'Chain verification pending')+
+ (x.mines.length?tbl('Side|Strike|IV %|Rise (pp)|Relative spike|Δ contracts',x.mines.map(m=>[m.side,n(m.k),n(m.iv),n(m.rise),n(m.z),m.volume])):'No confirmed IV outliers yet.')+
+ '<p>'+'IV spikes can make options expensive. R/R uses index points, not premium returns or win probability. Quote times unverified.'+'</p>'+
+ (pause?'Event check pending':x.plans.length?tbl('Paper contract|Reference|Stop|Target|R/R',x.plans.map(a=>[a.contract,...[a.entry,a.stop,a.target,a.rr].map(n)])):'No qualified scenario.')
+}
+
+let d,view,sym='SPX',expiry='',query='',ok=false
+const tabs={macro:'Markets',terrain:'EGEX terrain',plan:'0DTE playbook',risk:'Risk comparison',portfolio:'Paper holdings',stocks:'Equities',puts:'Put strategies',flow:'Flow archive',lab:'Backtests',guide:'Guide'}
+function draw(reset=false){
+ if(!d)return
+ const v=location.hash.slice(1);view=Object.hasOwn(tabs,v)?v:'macro'
+ $('nav').innerHTML=Object.entries(tabs).map(([k,label])=>'<a class="'+(view===k?'on':'')+'" href="#'+k+'">'+label+'</a>').join('')
+ $('#zh').href=view==='portfolio'?'/#holdings':'/#'+view
+ $('h1').textContent=tabs[view]
+ const r=d.research,a=d.opening,et=new Date().toLocaleString('sv-SE',{timeZone:'America/New_York'}),day=et.slice(0,10)
+ $('#state').textContent=(ok?'Snapshot':'Offline · cached')+' · Close '+d.day+' · Checked '+et+' ET'
+ let body='',filters=''
+ if(view==='macro'){
+ const y=d.rates,m=r.markets[0],lo=Math.min(...m.trail),hi=Math.max(...m.trail)
+ body=card('US Treasury · '+y.asof,'2Y　'+pct(y.y2)+'　　 5Y　'+pct(y.y5)+'　　 10Y　'+pct(y.y10))+
+ card(m.sym+' · '+m.date+'　'+n(m.spot)+'　'+pct(m.change),'<svg viewBox="0 0 620 100" preserveAspectRatio="none"><polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="'+m.trail.map((p,i)=>i*620/(m.trail.length-1)+','+(95-90*(p-lo)/(hi-lo||1))).join(' ')+'"/></svg>')+
+ card('Closing ranges · month → week → day',tbl('Asset|Close|Day Δ|Month L / H|Week L / H|Day L / H',r.markets.map(x=>[x.sym,x.spot,pct(x.change),...[0,4,8].map(i=>x.levels.slice(i,i+2).map(t=>t[1]).join(' / '))])))
+ }
+ if(['macro','plan'].includes(view)&&a)body+=card('Session · '+a.date+' · '+a.mode,tbl('Asset|Bar ET|From first bar|5m range|15m range|30m range',Object.entries(a.rows).map(([k,x])=>[k,x.time.slice(5,16),pct(x.change),...[5,15,30].map(t=>x['or'+t]?.slice(0,2).join(' – '))])))
+ if(['terrain','plan'].includes(view)){
+ if(ok)body+=card('',pulseBoard(d,true))
+ const xs=d.radar.filter(x=>x.sym===sym),x=xs.find(z=>z.ex===expiry)||xs.find(z=>z.ex>=day)||xs[0]
+ const select=(id,items,value)=>'<select aria-label="'+id+'" id="'+id+'">'+items.map(k=>'<option '+(value===k?'selected':'')+'>'+esc(k)+'</option>').join('')+'</select>'
+ filters=select('symbol',[...new Set(d.radar.map(x=>x.sym))],sym)+select('expiry',xs.map(x=>x.ex),x?.ex)
+ if(x){
+ body+=card(sym+' · '+x.ex,'Underlying timestamp '+x.time.slice(0,19)+' ET · '+(Date.now()-Date.parse(x.time)>90000?'Historical':'Quote time unverified')+' · Coverage '+x.used+'/'+x.total+
+ tbl('Spot|Put OI|Call OI|Put volume|Call volume|EM|IV|EGEX proxy',[[n(x.s),x.w.Poi,x.w.Coi,x.w.Pvol,x.w.Cvol,n(x.em),pct(x.iv==null?null:x.iv*100),n(x.enhanced)]]))+
+ card('Wall migration',tbl('ET|Spot|Put|Call|EM|Exposure',x.trace.slice(-15).reverse().map(z=>z.slice(0,6))))+
+ card('IV deviations',x.alerts.length?tbl('Strike|Side|IV gap (pp)|Score',x.alerts):'No readings')+
+ card('Strike profile · estimated',tbl('Strike|Exposure',x.bars.map(([k,g])=>[k,n(g)])))
+ }}
+ if(view==='portfolio')body=card('',holdings(d,true))+card('Cumulative paper returns (%)',tbl('Close|10%|15%|SPY',d.returns.slice(-90).reverse()))
+ if(['stocks','puts'].includes(view)){
+ filters='<input id=search aria-label="Ticker" placeholder="Filter by ticker">'
+ const match=s=>s.includes(query)
+ body=view==='stocks'?card('Screen · '+r.poolDate,tbl('Ticker|Sector|Drawdown %|P/E|Growth %|FCF|Quality|Near low|Pool',r.stocks.filter(z=>match(z[0])).map(z=>[...z.slice(0,6),...[z[7],z[8],r.pool.includes(z[0])].map(a=>a?'Yes':'—')]))):
+ card('Cash secured & spreads · '+r.putDate,tbl('Ticker|Expiry|Short|Long|Credit $|Cost basis|Max loss $|Annualized|Earnings|Screen',r.puts.filter(z=>match(z.symbol)).map(z=>[z.symbol,z.expiry,z.strike,z.buy,n(z.credit),n(z.cost),n(z.loss),pct(z.annual),z.earn,z.blocks?.length?'Blocked':'Review'])))
+ }
+ if(view==='flow')body=card('Historical tag counts · may overlap',tbl('Day|Large prints|Short bursts|Repeated|Directional|Unclassified',Object.entries(r.flow).reverse().map(([k,z])=>[k,...z.map(t=>t.n)])))
+ if(view==='lab')body=['all','aligned'].map(k=>card(k==='all'?'All historical events':'EM alignment subset',tbl('Model|Events|Profitable|Mean P&L $|Brier',r.study[k].map(x=>[x.name,x.n,x.w,n(x.ev),n(x.brier)])))).join('')
+ if(view==='risk'){
+ filters=['Entry ask','Target bid','Stop bid','Round-trip fee ($)'].map((s,i)=>'<label>'+s+' <input type=number min=0 step=.01 id=i'+i+'></label> ').join('')
+ body=card('Long option · one contract · 100 multiplier','<div id=result></div>Use bid estimates for exits. No probability estimate.')
+ }
+ if(view==='guide')body=card('How to read the desk','Start with rates and monthly ranges. Check the weekly and daily tests, then compare the opening range against the latest walls. A wall is a concentration of risk, not a guaranteed reversal.')+card('Data quality','Local collection feeds this site. An underlying timestamp does not verify an option quote. EM estimates the remaining move. EGEX estimates hedging pressure. A strike IV spike alone cannot identify the aggressor.')
+ if(reset)$('#filters').innerHTML=filters
+ $('section').innerHTML=body
+ if(view==='risk')calc()
+}
+function calc(){
+ let [a,t,s,f]=[0,1,2,3].map(i=>$('#i'+i).valueAsNumber),g=100*(t-a)-f,l=100*(a-s)+f
+ $('#result').textContent=a>0&&t>a&&s>=0&&s<a&&f>=0&&g>0?'Net gain $'+n(g)+' · Planned loss $'+n(l)+' · R/R '+n(g/l)+' · Max premium loss $'+n(100*a+f):'Enter valid prices and fees.'
+}
+$('#filters').oninput=e=>{if(e.target.id==='search'){query=e.target.value.trim().toUpperCase();draw()}else if(view==='risk')calc()}
+$('#filters').onchange=e=>{if(e.target.id==='symbol'){sym=e.target.value;expiry='';draw(true)}if(e.target.id==='expiry'){expiry=e.target.value;draw(true)}}
+window.onhashchange=()=>{query='';draw(true)}
+async function refresh(){
+ try{const res=await fetch('/api',{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error();const x=await res.json();if(!x.research)throw Error();d=x;ok=true}
+ catch{ok=false;$('#state').textContent='Publication unavailable'}
+ draw(!view);setTimeout(refresh,30000)
+}
+if(location.hostname.endsWith('.github.io')||location.protocol==='file:'){
+ $('#state').innerHTML='<a class="btn primary" href="https://app.gamma-terra.com/en">Open the hosted research terminal →</a>'
+}else{
+ setInterval(()=>{if(d&&['plan','terrain'].includes(view)&&Date.now()-Date.parse(d.pulse?.at)>90000)draw()},5000)
+ refresh()
+}
+</script></html>
+
