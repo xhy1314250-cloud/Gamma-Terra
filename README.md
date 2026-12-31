@@ -1,6 +1,10 @@
 # GammaTerra · EGEX Options Studio
 
-**[English research terminal](https://app.gamma-terra.com/en)** · [Overview](https://app.gamma-terra.com/en/home) · [SPXW playbook](https://app.gamma-terra.com/en#plan) · [Paper holdings](https://app.gamma-terra.com/en#portfolio)
+**[English research terminal](https://app.gamma-terra.com/en/terminal)** · [Overview](https://app.gamma-terra.com/en/home) · [SPXW playbook](https://app.gamma-terra.com/en/terminal#plan) · [Paper holdings](https://app.gamma-terra.com/en/terminal#portfolio)
+
+**[Research portfolio and execution study](docs/RESEARCH_PORTFOLIO.md)** · [Backtest lab](https://app.gamma-terra.com/en/terminal#lab) · [Check the published aggregates](examples/check_replay.py)
+
+I built GammaTerra to study how options positioning, volatility and available liquidity affect execution. In a matched historical replay, moving from ES trade prints to reconstructed bid and ask prices reduced estimated five-minute net profit per contract by about 21%. Both confidence intervals for ES and SPXW included zero. The portfolio also covers order-book integrity, rejected exit rules and a seven-ETF study comparing daily and weekly decisions.
 
 The hosted terminal displays published research snapshots. Check the timestamp on each panel. The equity close, underlying bar and options observations can refer to different times. Collection depends on a separate local process. An open browser tab cannot refresh the upstream feed.
 
